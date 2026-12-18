@@ -11,7 +11,7 @@
  * and setup flows. Any other pi provider is reachable via the generic credential
  * path. Mirrors CURATED_PROVIDERS in apps/worker/src/ai/models.ts.
  */
-export const CURATED_PROVIDERS = ['anthropic', 'openai', 'xai', 'amazon-bedrock'] as const;
+export const CURATED_PROVIDERS = ['google', 'anthropic', 'openai', 'xai', 'amazon-bedrock'] as const;
 
 export type CuratedProviderId = (typeof CURATED_PROVIDERS)[number];
 
@@ -27,6 +27,7 @@ export const GENERIC_API_KEY_ENV = 'SHANNON_AI_API_KEY';
  * them satisfies the provider. Mirrors PROVIDER_API_KEY_ENV in apps/worker/src/ai/models.ts.
  */
 export const PROVIDER_API_KEY_ENV: Readonly<Record<CuratedProviderId, readonly string[]>> = {
+  google: ['GEMINI_API_KEY'],
   anthropic: ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'],
   openai: ['OPENAI_API_KEY'],
   xai: ['XAI_API_KEY'],
@@ -35,6 +36,7 @@ export const PROVIDER_API_KEY_ENV: Readonly<Record<CuratedProviderId, readonly s
 
 /** Additional env vars a curated provider requires beyond its API key. All must be set. */
 export const PROVIDER_EXTRA_ENV: Readonly<Record<CuratedProviderId, readonly string[]>> = {
+  google: [],
   anthropic: [],
   openai: [],
   xai: [],
@@ -43,6 +45,7 @@ export const PROVIDER_EXTRA_ENV: Readonly<Record<CuratedProviderId, readonly str
 
 /** Human-readable credential requirement, used in "nothing configured" errors. */
 export const PROVIDER_CREDENTIAL_HINT: Readonly<Record<CuratedProviderId, string>> = {
+  google: 'GEMINI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN)',
   openai: 'OPENAI_API_KEY',
   xai: 'XAI_API_KEY',
@@ -50,7 +53,7 @@ export const PROVIDER_CREDENTIAL_HINT: Readonly<Record<CuratedProviderId, string
 };
 
 /** Model used when SHANNON_AI_MODEL is unset. */
-export const DEFAULT_MODEL_SPEC = 'anthropic:claude-sonnet-4-6';
+export const DEFAULT_MODEL_SPEC = 'google:gemini-3.8-flash';
 
 export interface ModelSpec {
   providerId: string;

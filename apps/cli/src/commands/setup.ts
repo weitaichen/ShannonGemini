@@ -28,14 +28,16 @@ const OTHER_PROVIDER = '__other_provider__';
 const GATEWAY_DIALECTS: readonly {
   value: string;
   label: string;
-  provider: 'anthropic' | 'openai';
+  provider: 'google' | 'anthropic' | 'openai';
 }[] = [
+  { value: 'google', label: 'Gemini API', provider: 'google' },
   { value: 'anthropic', label: 'Anthropic Messages', provider: 'anthropic' },
   { value: 'openai', label: 'OpenAI Responses', provider: 'openai' },
 ];
 
 /** Suggested models per curated provider, best-first. Free-text entry accepts any model in the provider's catalogue. */
 const MODEL_SUGGESTIONS: Readonly<Record<CuratedProviderId, readonly string[]>> = {
+  google: ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.6-flash'],
   anthropic: [
     'claude-sonnet-5',
     'claude-opus-5',
@@ -51,6 +53,7 @@ const MODEL_SUGGESTIONS: Readonly<Record<CuratedProviderId, readonly string[]>> 
 
 /** Placeholder shown in the free-text model ID prompt, per curated provider. */
 const MODEL_ID_PLACEHOLDER: Readonly<Record<CuratedProviderId, string>> = {
+  google: 'gemini-3.8-flash',
   anthropic: 'claude-sonnet-4-6',
   openai: 'gpt-6-sol',
   xai: 'grok-4.7',
@@ -63,7 +66,7 @@ function modelIdPlaceholder(provider: string): string | undefined {
 }
 
 export async function setup(): Promise<void> {
-  requireInteractive('setup', 'For non-interactive use, export credentials as env vars (e.g. ANTHROPIC_API_KEY).');
+  requireInteractive('setup', 'For non-interactive use, export credentials as env vars (e.g. GEMINI_API_KEY).');
   displaySplash(getVersion());
   p.intro('Setup');
 
@@ -73,7 +76,8 @@ export async function setup(): Promise<void> {
   const selected = await p.select({
     message: 'Select your AI provider',
     options: [
-      { value: 'anthropic' as const, label: 'Anthropic', hint: 'Claude models - recommended' },
+      { value: 'google' as const, label: 'Google', hint: 'Gemini models - default' },
+      { value: 'anthropic' as const, label: 'Anthropic', hint: 'Claude models' },
       { value: 'openai' as const, label: 'OpenAI', hint: 'GPT models' },
       { value: 'xai' as const, label: 'xAI', hint: 'Grok models' },
       { value: 'amazon-bedrock' as const, label: 'AWS Bedrock', hint: 'Claude models via AWS' },
@@ -134,6 +138,8 @@ async function setupSelection(
 
 async function setupProvider(provider: CuratedProviderId): Promise<ShannonConfig> {
   switch (provider) {
+    case 'google':
+      return setupGoogle();
     case 'amazon-bedrock':
       return setupBedrock();
     case 'anthropic':
@@ -175,6 +181,14 @@ async function setupOtherProvider(): Promise<Selection> {
 }
 
 // === Provider Setup Flows ===
+
+async function setupGoogle(): Promise<ShannonConfig> {
+  p.log.warn(
+    'Scans send your source code to the Gemini API. On the free tier Google may use it to improve its products\n' +
+      'and human reviewers may read it. Use a key from a project with active Cloud Billing for private code.',
+  );
+  return { google: { api_key: await promptSecret('Enter your Gemini API key') } };
+}
 
 async function setupAnthropic(): Promise<ShannonConfig> {
   const authMethod = await p.select({
@@ -246,8 +260,7 @@ async function setupGateway(): Promise<GatewaySetup> {
   if (p.isCancel(baseUrl)) return cancelAndExit();
 
   const authToken = await promptSecret('Enter the auth token for the endpoint');
-  const config: ShannonConfig =
-    provider === 'anthropic' ? { anthropic: { api_key: authToken } } : { openai: { api_key: authToken } };
+  const config: ShannonConfig = { [provider]: { api_key: authToken } };
 
   return { provider, config, baseUrl };
 }

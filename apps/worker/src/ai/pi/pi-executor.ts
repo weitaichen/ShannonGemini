@@ -94,9 +94,12 @@ async function buildResourceLoader(
   }
 
   // Only browser-driving agents get the playwright-cli skill; the rest run with no skills.
+  // `cwd` is the scanned repository, which is untrusted input. pi trusts the project by default and would
+  // execute its `.pi/extensions` inside this process, whose memory holds the provider API key.
   const loader = new DefaultResourceLoader({
     cwd,
     agentDir: getAgentDir(),
+    settingsManager: SettingsManager.create(cwd, getAgentDir(), { projectTrusted: false }),
     ...(additionalExtensionPaths.length > 0 && { additionalExtensionPaths }),
     ...(isBrowserAgent(agentName)
       ? {

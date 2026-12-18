@@ -284,6 +284,7 @@ async function probeCredentialsWithPi(
 
 /** Credential env var a curated provider reads, for "credential missing" messages. */
 const PROVIDER_CREDENTIAL_HINT: Readonly<Record<CuratedProviderId, string>> = {
+  google: 'GEMINI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN)',
   openai: 'OPENAI_API_KEY',
   xai: 'XAI_API_KEY',

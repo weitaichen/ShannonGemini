@@ -6,6 +6,13 @@
 
 # File: README.md
 
+> [!IMPORTANT]
+> **ShannonGemini 是 [KeygraphHQ/shannon](https://github.com/KeygraphHQ/shannon) 的修改版，不是原廠發行版（修改日期：2026-12-18）。** 主要修改：預設使用 Google Gemini API、可直接在 Windows 上執行、AI 代理讀不到 API 金鑰。
+>
+> **安裝與使用請看[中文安裝及操作手冊](docs/manual.zh-TW.md)。** 下方說明中的 `npx @keygraph/shannon` 會安裝原廠版，不含這些修改。
+>
+> _This is a modified version of KeygraphHQ/shannon (modified 2026-12-18), not an official release. `npx @keygraph/shannon` installs the upstream version without these changes._
+
 > [!NOTE]
 > **[Git worktrees, run limits and OpenAI cyber access checks](https://github.com/KeygraphHQ/shannon/discussions/541):** scan a worktree directly, tune scans for slow model endpoints, and catch missing OpenAI access before a scan starts.
 
@@ -139,7 +146,7 @@ These reports are from Shannon OSS scans of Photoview 2.4.0, one of the applicat
 
 - **Docker**: required for the worker container.
 - **Node.js 22+**: required for the recommended `npx` workflow.
-- **AI provider credentials**: Shannon runs on Anthropic, OpenAI, xAI, AWS Bedrock, and [any other provider](docs/ai-providers.md#any-other-provider) in the harness catalogue — each of which you can point at a proxy or LLM gateway through a [custom base URL](docs/ai-providers.md#custom-base-url), and a model the catalogue does not carry can be described with a [custom model configuration](docs/ai-providers.md#custom-model-configuration). You bring your own key, and Keygraph never proxies your model traffic. Shannon is provider-agnostic. See [AI providers](docs/ai-providers.md#suggested-models) for suggested model IDs.
+- **AI provider credentials**: Shannon runs on Google Gemini, Anthropic, OpenAI, xAI, AWS Bedrock, and [any other provider](docs/ai-providers.md#any-other-provider) in the harness catalogue — each of which you can point at a proxy or LLM gateway through a [custom base URL](docs/ai-providers.md#custom-base-url), and a model the catalogue does not carry can be described with a [custom model configuration](docs/ai-providers.md#custom-model-configuration). You bring your own key, and Keygraph never proxies your model traffic. Shannon is provider-agnostic. See [AI providers](docs/ai-providers.md#suggested-models) for suggested model IDs.
 - **Cyber safeguards cleared with your provider**: Anthropic and OpenAI apply real-time safeguards to cyber-security workloads, which can interrupt a scan mid-run. Complete their guidance for legitimate security testers before your first run - see [AI providers](docs/ai-providers.md#cyber-safeguards-do-this-before-your-first-scan) and the [cyber verification announcement](https://github.com/KeygraphHQ/shannon/discussions/483). xAI models have recently started refusing cyber-security workloads and xAI offers no verification program, so using xAI models is unsupported for now.
 
 
@@ -183,7 +190,7 @@ For source builds, authenticated scans, provider-specific setup, and platform no
 - **Resumable workspaces**: Resumes interrupted scans without repeating completed work.
 - **Native CI/CD integrations**: Runs through the official GitHub Action or GitLab CI/CD component, preserves artifacts, publishes findings, and gates releases on proven vulnerabilities.
 - **Multi-format reports**: Produces evidence-rich PDF and Markdown reports plus JSON and SARIF 2.1.0. SARIF is enabled by default for exploit-mode scans.
-- **Provider agnostic and BYOK**: Supports Anthropic, OpenAI, xAI, AWS Bedrock, compatible APIs and LLM gateways, and local models served through Ollama, vLLM, or LM Studio.
+- **Provider agnostic and BYOK**: Supports Google Gemini, Anthropic, OpenAI, xAI, AWS Bedrock, compatible APIs and LLM gateways, and local models served through Ollama, vLLM, or LM Studio.
 - **Private by design**: Runs in your infrastructure, stores results locally, and sends model requests directly to your chosen endpoint. A local endpoint keeps data inside your environment.
 
 
@@ -309,8 +316,8 @@ Use these guides for operational detail:
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Source build and CLI commands](docs/development.md)      | Cloning, building, common commands, output paths, and local development.                                                                                                  |
 | [Configuration](docs/configuration.md)                    | Authenticated testing, login flows, rules of engagement, and report filters.                                                                                              |
-| [AI providers](docs/ai-providers.md)                      | Selecting the model, the supported providers (Anthropic, OpenAI, xAI, AWS Bedrock, and any other Pi-supported provider), and custom LLM gateways.                             |
-| [Platforms and networking](docs/platforms.md)             | Windows/WSL2, Linux, macOS, Docker networking, local apps, and custom hostnames.                                                                                          |
+| [AI providers](docs/ai-providers.md)                      | Selecting the model, the supported providers (Google Gemini, Anthropic, OpenAI, xAI, AWS Bedrock, and any other Pi-supported provider), and custom LLM gateways.                             |
+| [Platforms and networking](docs/platforms.md)             | Windows, WSL2, Linux, macOS, Docker networking, local apps, and custom hostnames.                                                                                        |
 | [Workspaces and resuming](docs/workspaces.md)             | Naming workspaces, resuming interrupted scans, and workspace storage.                                                                                                     |
 | [Safety and limitations](docs/safety.md)                  | Authorized-use requirements, non-production guidance, mutative effects, cost, and model caveats.                                                                          |
 | [Coverage and roadmap](docs/coverage-roadmap.md)          | Current vulnerability coverage and planned work.                                                                                                                          |
@@ -329,7 +336,7 @@ Important limitations:
 
 - Shannon is tuned for fast, code-informed pentesting in everyday development and CI/CD. Exhaustive agentic SAST, broader scanner coverage, centralized governance, and full-lifecycle vulnerability management are delivered through Pro, Enterprise, and the Community Program.
 - Findings still require human review. LLM-generated reports can contain weakly supported or incorrect details.
-- Anthropic, OpenAI, xAI, and AWS Bedrock are built-in providers, and any other provider in the harness catalogue works too — each reachable through a custom base URL that points it at a proxy or LLM gateway. Model capability varies, and a model that does not follow Shannon's instructions or tool-use constraints reliably will produce weaker results.
+- Google Gemini, Anthropic, OpenAI, xAI, and AWS Bedrock are built-in providers, and any other provider in the harness catalogue works too — each reachable through a custom base URL that points it at a proxy or LLM gateway. Model capability varies, and a model that does not follow Shannon's instructions or tool-use constraints reliably will produce weaker results.
 - A full run can take roughly 1 to 1.5 hours and may incur LLM API costs depending on model pricing and application complexity.
 - Do not scan untrusted or adversarial codebases. AI-powered tools that read source code can be exposed to prompt injection.
 
@@ -398,7 +405,7 @@ Yes. Shannon emits SARIF 2.1.0, the OASIS standard format for static analysis re
 
 ### Which AI providers does Shannon support?
 
-Anthropic, OpenAI, xAI, and AWS Bedrock are built in and configured directly by provider ID. Beyond those, Shannon runs on any provider in the Pi harness catalogue, named the same `<provider>:<model-id>` way. Any provider can be pointed at a proxy or LLM gateway through a custom base URL, which overrides only the endpoint and keeps that provider's API dialect. A model the catalogue does not carry, such as one a router or gateway serves under its own ID, or a self-hosted model, is described in a [custom model configuration](docs/ai-providers.md#custom-model-configuration) file and passed with `--models-config`. Shannon uses a single unified model setting throughout a pentest.
+Google Gemini, Anthropic, OpenAI, xAI, and AWS Bedrock are built in and configured directly by provider ID. Beyond those, Shannon runs on any provider in the Pi harness catalogue, named the same `<provider>:<model-id>` way. Any provider can be pointed at a proxy or LLM gateway through a custom base URL, which overrides only the endpoint and keeps that provider's API dialect. A model the catalogue does not carry, such as one a router or gateway serves under its own ID, or a self-hosted model, is described in a [custom model configuration](docs/ai-providers.md#custom-model-configuration) file and passed with `--models-config`. Shannon uses a single unified model setting throughout a pentest.
 
 ### Can I run Shannon on a local or self-hosted model?
 
@@ -445,16 +452,18 @@ pnpm build
 ./shannon start -u https://your-app.com -r /path/to/your-repo
 ```
 
-At minimum, your `.env` file should include one supported AI provider credential, such as:
+At minimum, your `.env` file should name a model and include its provider's credential. Replace the `SHANNON_AI_MODEL` and `SHANNON_AI_API_KEY` entries copied from the template, for example with:
 
 ```bash
-ANTHROPIC_API_KEY=your-api-key
+SHANNON_AI_MODEL=google:gemini-3.8-flash
+GEMINI_API_KEY=your-api-key
 ```
 
 Environment variables can also be exported directly:
 
 ```bash
-export ANTHROPIC_API_KEY="your-api-key"
+export SHANNON_AI_MODEL="google:gemini-3.8-flash"
+export GEMINI_API_KEY="your-api-key"
 ```
 
 ## Prepare Your Repository
@@ -799,6 +808,7 @@ The provider half decides where the request goes, which credential is used, and 
 
 | Provider | Value | Credential |
 | --- | --- | --- |
+| Google Gemini | `google` | `SHANNON_AI_API_KEY` |
 | Anthropic | `anthropic` | `SHANNON_AI_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN`) |
 | OpenAI | `openai` | `SHANNON_AI_API_KEY` |
 | xAI | `xai` | `SHANNON_AI_API_KEY` |
@@ -807,9 +817,9 @@ The provider half decides where the request goes, which credential is used, and 
 > [!WARNING]
 > **xAI is currently unsupported.** xAI models have recently started refusing cyber-security workloads, and xAI does not offer a cyber verification program like Anthropic and OpenAI. Shannon checks for this before every scan and stops with `XaiCyberAccessError` when xAI declines. Use another provider for now. See [Cyber safeguards](#cyber-safeguards-do-this-before-your-first-scan).
 
-`SHANNON_AI_API_KEY` holds the key for whichever provider `SHANNON_AI_MODEL` names. Bedrock is the exception — it authenticates through its `AWS_` variables only. If `SHANNON_AI_MODEL` is unset, Shannon uses `anthropic:claude-sonnet-4-6`.
+`SHANNON_AI_API_KEY` holds the key for whichever provider `SHANNON_AI_MODEL` names. Bedrock is the exception — it authenticates through its `AWS_` variables only. If `SHANNON_AI_MODEL` is unset, Shannon uses `google:gemini-3.8-flash`.
 
-Anthropic, OpenAI, and xAI also accept their native variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`); if one of those is set, it is used instead of `SHANNON_AI_API_KEY`.
+Google, Anthropic, OpenAI, and xAI also accept their native variables (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`); if one of those is set, it is used instead of `SHANNON_AI_API_KEY`.
 
 Shannon forwards only the selected provider's credential into the scan container. Keys for other providers stay on your machine.
 
@@ -859,6 +869,7 @@ These are the models `npx @keygraph/shannon setup` offers, best-first. They are 
 
 | Provider | Suggested model IDs |
 | --- | --- |
+| `google` | `gemini-3.8-flash`, `gemini-3.1-pro-preview`, `gemini-3.6-flash` |
 | `anthropic` | `claude-sonnet-5`, `claude-opus-5`, `claude-sonnet-4-6`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-haiku-4-5-20251001` |
 | `openai` | `gpt-6-sol`, `gpt-5.6-sol`, `gpt-5.5`, `gpt-5.4` |
 | `xai` | `grok-4.7` (unsupported for now, see [Cyber safeguards](#cyber-safeguards-do-this-before-your-first-scan)) |
@@ -870,7 +881,14 @@ Bedrock IDs are region-prefixed and must be enabled in your account, so the ID t
 
 The pattern is learned once: export the provider's key, name the model. Two lines change, nothing else.
 
-Anthropic (default):
+Google Gemini (default):
+
+```bash
+export GEMINI_API_KEY=your-gemini-api-key
+export SHANNON_AI_MODEL=google:gemini-3.8-flash
+```
+
+Anthropic:
 
 ```bash
 export SHANNON_AI_API_KEY=sk-ant-...
@@ -893,6 +911,15 @@ export SHANNON_AI_MODEL=xai:grok-4.7
 
 Source-build mode reads the same variables from a `.env` file.
 
+## Google Gemini
+
+Create a key in [Google AI Studio](https://aistudio.google.com/apikey), then run the setup wizard and select **Google**, or export `GEMINI_API_KEY` directly as shown above.
+
+> [!WARNING]
+> **Use a billed project for private code.** A scan sends your source code and findings to the model provider. Under the [Gemini API terms](https://ai.google.dev/gemini-api/terms), content sent on the unpaid tier may be used to improve Google products and may be read by human reviewers. Content sent through a Cloud project with active billing is not used to improve Google products, though Google logs it for a limited period to detect abuse.
+
+This provider is the Gemini API only. Vertex AI uses a different credential type and is not configured here.
+
 ## AWS Bedrock
 
 Run `npx @keygraph/shannon setup` and select **AWS Bedrock**, or export directly:
@@ -913,6 +940,7 @@ This works for **any** provider, curated or not, subject to two rules. A provide
 
 | Provider prefix | Dialect the endpoint must speak |
 | --- | --- |
+| `google:` | Gemini API (`generateContent`) |
 | `anthropic:` | Anthropic Messages |
 | `openai:` | OpenAI Responses |
 
@@ -936,7 +964,7 @@ export SHANNON_AI_BASE_URL=https://llm-gateway.example.com/v1
 
 For `openai:` and `openai-codex:`, preflight confirms OpenAI cyber access by sending the `access_programs` request field, so any base URL you set must forward that field to OpenAI. An endpoint that rejects it fails the scan with `CyberAccessUnverifiedError`.
 
-`npx @keygraph/shannon setup` configures a base URL two ways: **Custom Base URL** covers the common Anthropic Messages and OpenAI Responses LLM gateways, and **Other provider** takes any provider ID plus an optional base URL of its own.
+`npx @keygraph/shannon setup` configures a base URL two ways: **Custom Base URL** covers the common Gemini API, Anthropic Messages, and OpenAI Responses LLM gateways, and **Other provider** takes any provider ID plus an optional base URL of its own.
 
 ## Custom model configuration
 
@@ -1196,9 +1224,21 @@ This guide covers platform-specific notes and Docker networking behavior.
 
 ## Windows
 
-Shannon on Windows is supported through WSL2. Native Windows, including Git Bash, is not supported.
+Shannon built from this source runs directly on Windows, from PowerShell or Git Bash. It also runs inside WSL2.
 
-### Ensure WSL2
+### Native Windows
+
+Install Node.js 22+ and Docker Desktop, and start Docker Desktop. Put your credentials in `.env` in the source folder, then run from that folder. Use `npx.cmd`, because PowerShell's default execution policy blocks `npx`:
+
+```powershell
+npx.cmd -y pnpm@10.33.0 install --frozen-lockfile
+npx.cmd -y pnpm@10.33.0 build
+.\shannon start -u https://your-app.com -r C:\path\to\your-repo
+```
+
+Entries in the Windows `hosts` file are not forwarded into the worker container. If your app uses a custom hostname, run Shannon inside WSL2 or use a name the container can resolve.
+
+### WSL2
 
 ```powershell
 wsl --install
@@ -1239,7 +1279,7 @@ Windows Defender may flag exploit code in reports as false positives. Add an exc
 
 ## Linux
 
-Linux works with native Docker. Depending on your Docker setup, you may need `sudo`. If output files have permission issues, ensure your user has access to the Docker socket and workspace directory.
+Linux works with native Docker. Shannon refuses to run as root or with `sudo`, so your user needs [access to Docker without `sudo`](https://docs.docker.com/engine/install/linux-postinstall). If output files have permission issues, ensure your user has access to the Docker socket and workspace directory.
 
 ## macOS
 
@@ -1261,7 +1301,7 @@ Source-build equivalent:
 
 ## Custom Hostnames
 
-If your local stack uses custom hostnames mapped in `/etc/hosts`, Shannon forwards those entries into the worker container at scan start.
+If your local stack uses custom hostnames mapped in `/etc/hosts` (Linux, macOS, or WSL2), Shannon forwards those entries into the worker container at scan start.
 
 To disable forwarding:
 

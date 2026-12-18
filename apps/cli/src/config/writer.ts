@@ -9,6 +9,7 @@ import { getConfigFile } from '../home.js';
 
 export interface ShannonConfig {
   core?: { model?: string; base_url?: string };
+  google?: { api_key?: string };
   anthropic?: { api_key?: string; oauth_token?: string };
   openai?: { api_key?: string };
   xai?: { api_key?: string };

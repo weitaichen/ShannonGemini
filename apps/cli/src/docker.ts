@@ -361,6 +361,7 @@ function shouldSkipHostsName(name: string, hostname: string): boolean {
  */
 function forwardEtcHostsFlags(): string[] {
   if (!envBool('SHANNON_FORWARD_HOSTS', true)) return [];
+  if (os.platform() === 'win32') return [];
 
   let content: string;
   try {

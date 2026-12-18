@@ -36,7 +36,8 @@ function readGitLocations(repoHostPath: string): GitLocations | undefined {
   if (topLevel === undefined || gitDir === undefined || commonDir === undefined) {
     return undefined;
   }
-  return { topLevel, gitDir, commonDir };
+  // Git for Windows prints forward slashes, while Node's own paths use backslashes.
+  return { topLevel: path.normalize(topLevel), gitDir: path.normalize(gitDir), commonDir: path.normalize(commonDir) };
 }
 
 /** Mounts that let git in the container read a worktree passed as --repo. */
@@ -58,7 +59,7 @@ export function prepareWorktreeGitMounts(repo: MountPair, pointerDir: string): W
     return undefined;
   }
 
-  const gitDirInCommonDir = path.relative(locations.commonDir, locations.gitDir);
+  const gitDirInCommonDir = path.relative(locations.commonDir, locations.gitDir).split(path.sep).join(path.posix.sep);
 
   const containerCommonDir = path.posix.join(CONTAINER_GIT_ROOT, path.posix.basename(repo.containerPath));
   const pointerPath = path.join(pointerDir, POINTER_FILENAME);

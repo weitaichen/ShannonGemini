@@ -12,6 +12,7 @@ The provider half decides where the request goes, which credential is used, and 
 
 | Provider | Value | Credential |
 | --- | --- | --- |
+| Google Gemini | `google` | `SHANNON_AI_API_KEY` |
 | Anthropic | `anthropic` | `SHANNON_AI_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN`) |
 | OpenAI | `openai` | `SHANNON_AI_API_KEY` |
 | xAI | `xai` | `SHANNON_AI_API_KEY` |
@@ -20,9 +21,9 @@ The provider half decides where the request goes, which credential is used, and 
 > [!WARNING]
 > **xAI is currently unsupported.** xAI models have recently started refusing cyber-security workloads, and xAI does not offer a cyber verification program like Anthropic and OpenAI. Shannon checks for this before every scan and stops with `XaiCyberAccessError` when xAI declines. Use another provider for now. See [Cyber safeguards](#cyber-safeguards-do-this-before-your-first-scan).
 
-`SHANNON_AI_API_KEY` holds the key for whichever provider `SHANNON_AI_MODEL` names. Bedrock is the exception — it authenticates through its `AWS_` variables only. If `SHANNON_AI_MODEL` is unset, Shannon uses `anthropic:claude-sonnet-4-6`.
+`SHANNON_AI_API_KEY` holds the key for whichever provider `SHANNON_AI_MODEL` names. Bedrock is the exception — it authenticates through its `AWS_` variables only. If `SHANNON_AI_MODEL` is unset, Shannon uses `google:gemini-3.8-flash`.
 
-Anthropic, OpenAI, and xAI also accept their native variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`); if one of those is set, it is used instead of `SHANNON_AI_API_KEY`.
+Google, Anthropic, OpenAI, and xAI also accept their native variables (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`); if one of those is set, it is used instead of `SHANNON_AI_API_KEY`.
 
 Shannon forwards only the selected provider's credential into the scan container. Keys for other providers stay on your machine.
 
@@ -72,6 +73,7 @@ These are the models `npx @keygraph/shannon setup` offers, best-first. They are 
 
 | Provider | Suggested model IDs |
 | --- | --- |
+| `google` | `gemini-3.8-flash`, `gemini-3.1-pro-preview`, `gemini-3.6-flash` |
 | `anthropic` | `claude-sonnet-5`, `claude-opus-5`, `claude-sonnet-4-6`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-haiku-4-5-20251001` |
 | `openai` | `gpt-6-sol`, `gpt-5.6-sol`, `gpt-5.5`, `gpt-5.4` |
 | `xai` | `grok-4.7` (unsupported for now, see [Cyber safeguards](#cyber-safeguards-do-this-before-your-first-scan)) |
@@ -83,7 +85,14 @@ Bedrock IDs are region-prefixed and must be enabled in your account, so the ID t
 
 The pattern is learned once: export the provider's key, name the model. Two lines change, nothing else.
 
-Anthropic (default):
+Google Gemini (default):
+
+```bash
+export GEMINI_API_KEY=your-gemini-api-key
+export SHANNON_AI_MODEL=google:gemini-3.8-flash
+```
+
+Anthropic:
 
 ```bash
 export SHANNON_AI_API_KEY=sk-ant-...
@@ -106,6 +115,15 @@ export SHANNON_AI_MODEL=xai:grok-4.7
 
 Source-build mode reads the same variables from a `.env` file.
 
+## Google Gemini
+
+Create a key in [Google AI Studio](https://aistudio.google.com/apikey), then run the setup wizard and select **Google**, or export `GEMINI_API_KEY` directly as shown above.
+
+> [!WARNING]
+> **Use a billed project for private code.** A scan sends your source code and findings to the model provider. Under the [Gemini API terms](https://ai.google.dev/gemini-api/terms), content sent on the unpaid tier may be used to improve Google products and may be read by human reviewers. Content sent through a Cloud project with active billing is not used to improve Google products, though Google logs it for a limited period to detect abuse.
+
+This provider is the Gemini API only. Vertex AI uses a different credential type and is not configured here.
+
 ## AWS Bedrock
 
 Run `npx @keygraph/shannon setup` and select **AWS Bedrock**, or export directly:
@@ -126,6 +144,7 @@ This works for **any** provider, curated or not, subject to two rules. A provide
 
 | Provider prefix | Dialect the endpoint must speak |
 | --- | --- |
+| `google:` | Gemini API (`generateContent`) |
 | `anthropic:` | Anthropic Messages |
 | `openai:` | OpenAI Responses |
 
@@ -149,7 +168,7 @@ export SHANNON_AI_BASE_URL=https://llm-gateway.example.com/v1
 
 For `openai:` and `openai-codex:`, preflight confirms OpenAI cyber access by sending the `access_programs` request field, so any base URL you set must forward that field to OpenAI. An endpoint that rejects it fails the scan with `CyberAccessUnverifiedError`.
 
-`npx @keygraph/shannon setup` configures a base URL two ways: **Custom Base URL** covers the common Anthropic Messages and OpenAI Responses LLM gateways, and **Other provider** takes any provider ID plus an optional base URL of its own.
+`npx @keygraph/shannon setup` configures a base URL two ways: **Custom Base URL** covers the common Gemini API, Anthropic Messages, and OpenAI Responses LLM gateways, and **Other provider** takes any provider ID plus an optional base URL of its own.
 
 ## Custom model configuration
 

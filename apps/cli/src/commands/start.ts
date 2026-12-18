@@ -29,7 +29,7 @@ import {
   resolveRunFile,
   STARTUP_ERROR_FILENAME,
 } from '../paths.js';
-import { clearPendingWorkflowIdentity, writePendingWorkflowIdentity } from '../pending-workflow.js';
+import { clearPendingWorkflowIdentity, syncDirectory, writePendingWorkflowIdentity } from '../pending-workflow.js';
 import { runLimitsError } from '../run-limits.js';
 import { indentFailureSegments, parseFailureSegments } from '../scan/failure.js';
 import { resolveWorkflowId } from '../session.js';
@@ -255,12 +255,7 @@ export function writeLaunchStateAtomically(
   }
   try {
     fs.renameSync(temporaryPath, finalPath);
-    const directory = fs.openSync(internalPath, 'r');
-    try {
-      fs.fsyncSync(directory);
-    } finally {
-      fs.closeSync(directory);
-    }
+    syncDirectory(internalPath);
   } catch (error) {
     fs.rmSync(temporaryPath, { force: true });
     throw error;

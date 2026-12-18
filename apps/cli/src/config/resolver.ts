@@ -36,6 +36,9 @@ const CONFIG_MAP: readonly ConfigMapping[] = [
   { env: 'SHANNON_AI_MODEL', toml: 'core.model', type: 'string' },
   { env: 'SHANNON_AI_BASE_URL', toml: 'core.base_url', type: 'string' },
 
+  // Google Gemini
+  { env: 'GEMINI_API_KEY', toml: 'google.api_key', type: 'string' },
+
   // Anthropic
   { env: 'ANTHROPIC_API_KEY', toml: 'anthropic.api_key', type: 'string' },
   { env: 'CLAUDE_CODE_OAUTH_TOKEN', toml: 'anthropic.oauth_token', type: 'string' },
@@ -56,6 +59,7 @@ const CONFIG_MAP: readonly ConfigMapping[] = [
 
 /** TOML section holding each curated provider's credentials, keyed by provider id. */
 const PROVIDER_SECTIONS: Readonly<Record<CuratedProviderId, string>> = {
+  google: 'google',
   anthropic: 'anthropic',
   openai: 'openai',
   xai: 'xai',
@@ -96,8 +100,9 @@ function loadTOML(): TOMLConfig | null {
   if (!fs.existsSync(configPath)) return null;
 
   // Config contains secrets — refuse to read if group or others have any access.
+  // Windows has no POSIX modes: every file reports 666, and the user profile's ACLs restrict access.
   const mode = fs.statSync(configPath).mode;
-  if (mode & 0o077) {
+  if (process.platform !== 'win32' && mode & 0o077) {
     const actual = (mode & 0o777).toString(8).padStart(3, '0');
     fail(
       `Your config file is readable by other users on this machine (${actual}). Lock it down: chmod 600 ${configPath}`,
@@ -139,11 +144,13 @@ function buildSchema(): Map<string, Map<string, TOMLType>> {
  * provider draws its credential from the generic [provider] section.
  */
 function validateProviderFields(config: TOMLConfig, providerId: string, errors: string[]): void {
+  // The generic key serves any provider except Bedrock, which authenticates through its AWS_ variables.
+  const genericSection = config[GENERIC_PROVIDER_SECTION] as Record<string, unknown> | undefined;
+  const hasGenericKey = genericSection !== undefined && Object.keys(genericSection).includes('api_key');
+  if (hasGenericKey && providerId !== 'amazon-bedrock') return;
+
   if (!isCuratedProvider(providerId)) {
-    const section = config[GENERIC_PROVIDER_SECTION] as Record<string, unknown> | undefined;
-    if (!section || !Object.keys(section).includes('api_key')) {
-      errors.push(`[${GENERIC_PROVIDER_SECTION}] requires api_key for provider "${providerId}"`);
-    }
+    errors.push(`[${GENERIC_PROVIDER_SECTION}] requires api_key for provider "${providerId}"`);
     return;
   }
 
@@ -240,7 +247,8 @@ function assertNoCredentialConflict(toml: TOMLConfig): void {
   const spec = parseModelSpec(process.env.SHANNON_AI_MODEL ?? tomlModel);
   if (typeof spec === 'string' || !isCuratedProvider(spec.providerId)) return;
 
-  for (const envVar of PROVIDER_API_KEY_ENV[spec.providerId]) {
+  // In precedence order: the first credential found is the one the scan would use.
+  for (const envVar of [...PROVIDER_API_KEY_ENV[spec.providerId], GENERIC_API_KEY_ENV]) {
     const mapping = CONFIG_MAP.find((entry) => entry.env === envVar);
     const tomlHasCredential = mapping ? getTomlValue(toml, mapping) !== undefined : false;
     const envHasCredential = Boolean(process.env[envVar]);

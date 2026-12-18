@@ -29,16 +29,18 @@ pnpm build
 ./shannon start -u https://your-app.com -r /path/to/your-repo
 ```
 
-At minimum, your `.env` file should include one supported AI provider credential, such as:
+At minimum, your `.env` file should name a model and include its provider's credential. Replace the `SHANNON_AI_MODEL` and `SHANNON_AI_API_KEY` entries copied from the template, for example with:
 
 ```bash
-ANTHROPIC_API_KEY=your-api-key
+SHANNON_AI_MODEL=google:gemini-3.8-flash
+GEMINI_API_KEY=your-api-key
 ```
 
 Environment variables can also be exported directly:
 
 ```bash
-export ANTHROPIC_API_KEY="your-api-key"
+export SHANNON_AI_MODEL="google:gemini-3.8-flash"
+export GEMINI_API_KEY="your-api-key"
 ```
 
 ## Prepare Your Repository

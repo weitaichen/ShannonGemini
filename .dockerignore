@@ -4,6 +4,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Local credentials: never send them into the build context or its layer cache
+.env
+
 # Runtime directories
 sessions/
 deliverables/

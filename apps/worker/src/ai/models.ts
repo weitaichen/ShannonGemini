@@ -51,7 +51,7 @@ import { MODELS_CONFIG_PATH } from '../paths.js';
  * gate its "Other provider" setup option. A curated provider missing from one
  * copy is silently treated as generic on that side.
  */
-export const CURATED_PROVIDERS = ['anthropic', 'openai', 'xai', 'amazon-bedrock'] as const;
+export const CURATED_PROVIDERS = ['google', 'anthropic', 'openai', 'xai', 'amazon-bedrock'] as const;
 
 export type CuratedProviderId = (typeof CURATED_PROVIDERS)[number];
 
@@ -74,6 +74,7 @@ export const GENERIC_API_KEY_ENV = 'SHANNON_AI_API_KEY';
  * credential the CLI never forwarded, and preflight reports it as absent.
  */
 export const PROVIDER_API_KEY_ENV: Readonly<Record<CuratedProviderId, readonly string[]>> = {
+  google: ['GEMINI_API_KEY'],
   anthropic: ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'],
   openai: ['OPENAI_API_KEY'],
   xai: ['XAI_API_KEY'],
@@ -81,7 +82,7 @@ export const PROVIDER_API_KEY_ENV: Readonly<Record<CuratedProviderId, readonly s
 };
 
 /** Model used when SHANNON_AI_MODEL is unset. */
-export const DEFAULT_MODEL_SPEC = 'anthropic:claude-sonnet-4-6';
+export const DEFAULT_MODEL_SPEC = 'google:gemini-3.8-flash';
 
 /** Browsable pi model catalogue — the source of valid `<provider>:<model-id>` ids. */
 export const PI_CATALOG_URL = 'https://pi.dev/models';

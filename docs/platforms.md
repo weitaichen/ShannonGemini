@@ -4,9 +4,21 @@ This guide covers platform-specific notes and Docker networking behavior.
 
 ## Windows
 
-Shannon on Windows is supported through WSL2. Native Windows, including Git Bash, is not supported.
+Shannon built from this source runs directly on Windows, from PowerShell or Git Bash. It also runs inside WSL2.
 
-### Ensure WSL2
+### Native Windows
+
+Install Node.js 22+ and Docker Desktop, and start Docker Desktop. Put your credentials in `.env` in the source folder, then run from that folder. Use `npx.cmd`, because PowerShell's default execution policy blocks `npx`:
+
+```powershell
+npx.cmd -y pnpm@10.33.0 install --frozen-lockfile
+npx.cmd -y pnpm@10.33.0 build
+.\shannon start -u https://your-app.com -r C:\path\to\your-repo
+```
+
+Entries in the Windows `hosts` file are not forwarded into the worker container. If your app uses a custom hostname, run Shannon inside WSL2 or use a name the container can resolve.
+
+### WSL2
 
 ```powershell
 wsl --install
@@ -47,7 +59,7 @@ Windows Defender may flag exploit code in reports as false positives. Add an exc
 
 ## Linux
 
-Linux works with native Docker. Depending on your Docker setup, you may need `sudo`. If output files have permission issues, ensure your user has access to the Docker socket and workspace directory.
+Linux works with native Docker. Shannon refuses to run as root or with `sudo`, so your user needs [access to Docker without `sudo`](https://docs.docker.com/engine/install/linux-postinstall). If output files have permission issues, ensure your user has access to the Docker socket and workspace directory.
 
 ## macOS
 
@@ -69,7 +81,7 @@ Source-build equivalent:
 
 ## Custom Hostnames
 
-If your local stack uses custom hostnames mapped in `/etc/hosts`, Shannon forwards those entries into the worker container at scan start.
+If your local stack uses custom hostnames mapped in `/etc/hosts` (Linux, macOS, or WSL2), Shannon forwards those entries into the worker container at scan start.
 
 To disable forwarding:
 

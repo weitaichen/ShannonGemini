@@ -154,7 +154,7 @@ function modelExplicitlySelected(): boolean {
 
 /**
  * Explain why the selected provider has no usable credential. With no model chosen
- * the provider is only the default (anthropic), so the real state is "nothing
+ * the provider is only the default (google), so the real state is "nothing
  * configured" — or, if another provider's key is set, an unselected model.
  */
 function describeMissingCredential(providerId: string): string {
@@ -174,7 +174,7 @@ function describeMissingCredential(providerId: string): string {
 
   const hint =
     getMode() === 'local'
-      ? 'Set a provider API key in .env (for example ANTHROPIC_API_KEY).'
+      ? 'Set a provider API key in .env (for example GEMINI_API_KEY).'
       : "Run 'npx @keygraph/shannon setup' to get started.";
   return `No credentials configured. ${hint}`;
 }

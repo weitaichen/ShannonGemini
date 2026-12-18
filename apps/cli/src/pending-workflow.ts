@@ -27,7 +27,13 @@ function pendingFile(workspacePath: string, taskQueue: string): string {
   return path.join(pendingDir(workspacePath), `launch-${encodeURIComponent(taskQueue)}.json`);
 }
 
-function syncDirectory(directory: string): void {
+/**
+ * Flush a directory entry so a file just created in it survives a host crash. Windows has no
+ * directory fsync (the call fails with EPERM), and NTFS journals directory entries itself.
+ */
+export function syncDirectory(directory: string): void {
+  if (process.platform === 'win32') return;
+
   const descriptor = fs.openSync(directory, 'r');
   try {
     fs.fsyncSync(descriptor);

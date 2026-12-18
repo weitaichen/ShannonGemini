@@ -35,6 +35,7 @@ import { Client, Connection, type WorkflowHandle, WorkflowNotFoundError } from '
 import { bundleWorkflowCode, NativeConnection, Worker } from '@temporalio/worker';
 import dotenv from 'dotenv';
 import { DEFAULT_MODEL_SPEC } from '../ai/models.js';
+import { hideProviderKeysFromChildProcesses } from '../ai/provider-secrets.js';
 import { capellaTerminalStageLabel, isCapellaSafeFailureMessage } from '../ai/sast/capella/safe-failures.js';
 import { capellaActivities, mergeActivityRegistries } from '../ai/sast/capella/temporal/registry.js';
 import { CAPELLA_FORMAT_VERSION, CAPELLA_PROMPT_SET_VERSION } from '../ai/sast/capella/types.js';
@@ -785,6 +786,9 @@ async function startScan(client: Client, connection: NativeConnection, args: Cli
 }
 
 async function run(): Promise<void> {
+  // Before anything can start a child process that would inherit the keys.
+  hideProviderKeysFromChildProcesses();
+
   // 1. Parse CLI args
   const args = parseCliArgs(process.argv.slice(2));
 
